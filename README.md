@@ -15,7 +15,7 @@
   <b>A privacy-first, enterprise-grade safety platform where phone numbers identify users without exposing their GPS coordinates. Live location sharing operates strictly on explicit, active consent with instantaneous revocation.</b>
 </p>
 
-[Localhost:8080](http://localhost:8080/) • [H2 Console](http://localhost:8080/h2-console) • [REST APIs](#-rest-api-reference) • [Architecture](#-system-architecture) • [Quick Start](#-quick-start) • [Automated Tests](#-automated-testing) • [Resume Bullet Points](#-resume-impact)
+[Overview](#-executive-summary--key-innovation) • [Architecture](#-system-architecture) • [Database Design](#-database-design--schema) • [REST APIs](#-rest-api-reference) • [Quick Start](#-quick-start) • [Automated Tests](#-automated-testing)
 
 </div>
 
@@ -200,7 +200,7 @@ cd backend
 
 ## 🤖 Machine Learning Anomaly Detection Microservice
 
-Located in [`ml-service/app.py`](file:///c:/Users/ssami/Downloads/locationporject/ml-service/app.py):
+Located in [`ml-service/app.py`](ml-service/app.py):
 - **Kinematic Jump Analysis**: Calculates Haversine distance and transit speed (km/h) between consecutive coordinate updates. Flags physically implausible city jumps (>140 km/h).
 - **Isolation Forest Model**: Trained on speed distribution, elapsed time, and GPS accuracy to output normalized anomaly scores.
 - **REST Prediction API**:
@@ -215,15 +215,9 @@ Located in [`ml-service/app.py`](file:///c:/Users/ssami/Downloads/locationporjec
 
 ---
 
-## 💼 Resume Impact
-
-Use this project description on your resume:
-
-> **SafeCircle — Consent-Based Family Safety & Location Tracking Platform**
-> - Developed a full-stack location-sharing platform in Java Spring Boot 3 and MySQL, enforcing zero-trust privacy boundaries and instantaneous access revocation.
-> - Designed a normalized relational database schema with indexed time-series coordinate streams and atomic consent-verification queries.
-> - Engineered an Isolation Forest machine learning microservice in Python to flag physically implausible GPS jumps and route deviations using consented movement features.
-> - Implemented stateless Spring Security with HMAC-SHA256 JWT tokens and built a 100% passing MockMvc integration test suite covering the entire consent lifecycle.
+## 🤝 Contributing & Security
+- See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
+- See [SECURITY.md](SECURITY.md) for security reporting.
 
 ---
 
