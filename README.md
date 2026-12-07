@@ -15,7 +15,7 @@
   <b>A privacy-first, enterprise-grade safety platform where phone numbers identify users without exposing their GPS coordinates. Live location sharing operates strictly on explicit, active consent with instantaneous revocation.</b>
 </p>
 
-[Overview](#-executive-summary--key-innovation) • [Architecture](#-system-architecture) • [Database Design](#-database-design--schema) • [REST APIs](#-rest-api-reference) • [Quick Start](#-quick-start) • [Automated Tests](#-automated-testing)
+[Overview](#executive-summary-and-key-innovation) • [System Architecture](#system-architecture) • [Consent State Machine](#consent-and-sharing-state-machine) • [Database Design](#database-design-and-schema) • [REST APIs](#rest-api-reference) • [Quick Start](#quick-start) • [Automated Tests](#automated-testing)
 
 </div>
 
@@ -27,7 +27,7 @@
 
 ---
 
-## 📌 Executive Summary & Key Innovation
+## Executive Summary and Key Innovation
 
 Most location apps treat location data as ambient background feeds. **SafeCircle re-engineers location sharing with zero-trust privacy boundaries**:
 1. **Identity Without Exposure**: A phone number registers and identifies a contact, but never discloses their coordinates or presence.
@@ -38,70 +38,72 @@ Most location apps treat location data as ambient background feeds. **SafeCircle
 
 ---
 
-## 📐 System Architecture
+## System Architecture
 
 ```mermaid
 flowchart TD
-    subgraph ClientLayer ["Client & Visualization Layer"]
-        WebUI["Interactive Web App (Leaflet / OpenStreetMap)"]
+    subgraph ClientLayer["Client and Visualization Layer"]
+        WebUI["Interactive Web App (Leaflet and OpenStreetMap)"]
         MobileApp["Mobile Device (GPS Hardware Ingestion)"]
     end
 
-    subgraph BackendGateway ["Spring Boot Backend Service"]
+    subgraph BackendGateway["Spring Boot Backend Service"]
         Security["Spring Security (HMAC-SHA256 JWT)"]
         SharingService["SharingPermissionService (Consent Check Engine)"]
         LocationService["LocationService (Time-Series GPS Ingestion)"]
         CheckinService["SafetyCheckinService (Arrival Workflows)"]
     end
 
-    subgraph DataLayer ["Data & Storage Layer"]
-        MySQL[("MySQL 8.0 / H2 Memory")]
+    subgraph DataLayer["Data and Storage Layer"]
+        MySQL[("MySQL 8.0 or H2 Memory")]
         UsersTable[("users")]
         PermsTable[("sharing_permissions")]
-        HistoryTable[("location_history (Indexed)")]
+        HistoryTable[("location_history")]
     end
 
-    subgraph MLLayer ["Machine Learning Microservice"]
+    subgraph MLLayer["Machine Learning Microservice"]
         PythonML["Python Flask Anomaly Service"]
         IsoForest["Scikit-Learn Isolation Forest"]
     end
 
-    WebUI -->|HTTP / REST + JWT| Security
-    MobileApp -->|POST /api/locations| Security
+    WebUI -->|"HTTP REST + JWT"| Security
+    MobileApp -->|"POST /api/locations"| Security
     Security --> SharingService
-    SharingService -->|Verify Active Consent| LocationService
+    SharingService -->|"Verify Active Consent"| LocationService
     LocationService --> MySQL
-    LocationService -.->|Evaluate Kinematics| PythonML
+    LocationService -.->|"Evaluate Kinematics"| PythonML
     PythonML --> IsoForest
 ```
 
 ---
 
-## 🔄 Consent & Sharing State Machine
+## Consent and Sharing State Machine
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PENDING: User A requests User B (by phone #)
-    PENDING --> REJECTED: User B Rejects Request
-    PENDING --> ACTIVE: User B Approves Request
-    ACTIVE --> REVOKED: User B or A Revokes Sharing
-    ACTIVE --> EXPIRED: TTL / Expiry timestamp reached
-    REVOKED --> PENDING: User A Re-requests Access
+    [*] --> PENDING: User A requests User B by phone number
+    PENDING --> REJECTED: User B rejects request
+    PENDING --> ACTIVE: User B approves request
+    ACTIVE --> REVOKED: Owner or viewer revokes sharing
+    ACTIVE --> EXPIRED: Expiry timestamp reached
+    REVOKED --> PENDING: User A re-requests access
 
-    state PENDING {
-        note right of PENDING: User A gets 403 Forbidden on location queries
-    }
-    state ACTIVE {
-        note right of ACTIVE: User A retrieves live GPS coordinates & accuracy
-    }
-    state REVOKED {
-        note right of REVOKED: Access terminates instantly; queries return 403
-    }
+    note right of PENDING
+        User A gets 403 Forbidden on location queries
+    end note
+
+    note right of ACTIVE
+        User A retrieves live GPS coordinates and accuracy
+    end note
+
+    note right of REVOKED
+        Access terminates instantly and queries return 403
+    end note
 ```
 
 ---
 
-## 🗄 Database Design & Schema
+## Database Design and Schema
 
 The schema adheres to normalized relational standards with explicit constraints and time-series indexes:
 
@@ -131,7 +133,7 @@ LIMIT 1;
 
 ---
 
-## 🌐 REST API Reference
+## REST API Reference
 
 All endpoints (except `/api/auth/**`) require the header:  
 `Authorization: Bearer <JWT_TOKEN>`
@@ -155,7 +157,7 @@ All endpoints (except `/api/auth/**`) require the header:
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Option 1: Zero-Install Local Mode (H2 Database)
 No external database is required. The backend spins up an in-memory MySQL-compatible H2 database automatically:
@@ -177,7 +179,7 @@ This initializes:
 
 ---
 
-## 🧪 Automated Testing
+## Automated Testing
 
 SafeCircle includes a comprehensive integration test suite validating the complete milestone requirements:
 ```bash
@@ -198,7 +200,7 @@ cd backend
 
 ---
 
-## 🤖 Machine Learning Anomaly Detection Microservice
+## Machine Learning Anomaly Detection Microservice
 
 Located in [`ml-service/app.py`](ml-service/app.py):
 - **Kinematic Jump Analysis**: Calculates Haversine distance and transit speed (km/h) between consecutive coordinate updates. Flags physically implausible city jumps (>140 km/h).
@@ -215,11 +217,11 @@ Located in [`ml-service/app.py`](ml-service/app.py):
 
 ---
 
-## 🤝 Contributing & Security
+## Contributing and Security
 - See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
 - See [SECURITY.md](SECURITY.md) for security reporting.
 
 ---
 
-## 📄 License
+## License
 This project is licensed under the [MIT License](LICENSE).
